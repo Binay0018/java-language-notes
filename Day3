@@ -1,0 +1,194 @@
+# Object Size and Call by Value
+
+## Object size
+
+object size = header + fields + padding
+
+- header -> metadata of the object (JVM adds it)
+- fields -> the instance variables we write in the class
+- padding -> extra empty bytes added so total size becomes a multiple of 8
+
+## Object header
+
+object header -> contains metadata about the object
+
+```
+object header (12 bytes)
+ |-> mark word     -> 8 bytes
+ |-> class pointer -> 4 bytes
+```
+
+### mark word (8 bytes)
+stores
+- hashcode
+- lock information (synchronization)
+- garbage collection information (age of object)
+
+### class pointer (4 bytes)
+- points to the class of the object (class metadata)
+- JVM uses it to know which class this object belongs to
+
+note: this is for 64 bit JVM with compressed pointers (default). Without compression the class pointer is 8 bytes.
+
+note: arrays have 4 extra bytes in the header to store the array length
+
+## Padding
+
+- JVM keeps the object size a multiple of 8 bytes
+- if size is not a multiple of 8 -> padding bytes are added at the end
+- this makes memory access faster
+
+## Example
+
+```java
+class Demo {
+    int a;    // 4 bytes
+    int b;    // 4 bytes
+}
+```
+
+header = 12 bytes
+fields = 4 + 4 = 8 bytes
+total = 20 bytes
+padding = 4 bytes (to reach 24, next multiple of 8)
+
+object size = 24 bytes
+
+empty class -> header 12 bytes + padding 4 bytes = 16 bytes
+
+## Size of primitive fields
+
+- byte -> 1
+- short, char -> 2
+- int, float -> 4
+- long, double -> 8
+- boolean -> 1 (usually)
+- reference -> 4 (compressed) or 8
+
+---
+
+# Call by value
+
+java is a call by value language
+
+call by value -> when we pass a value to a method, a copy of that value is created in the method
+so two different variables exist, one in the caller and one in the method
+
+changing the copy does not change the original
+
+## Primitive example
+
+```java
+public class Test {
+    static void change(int x) {
+        x = 50;                 // changes only the copy
+    }
+
+    public static void main(String[] args) {
+        int a = 10;
+        change(a);
+        System.out.println(a);  // 10
+    }
+}
+```
+
+```
+main:    a = 10
+change:  x = 10 (copy) -> x = 50
+back in main -> a is still 10
+```
+
+## Objects (important)
+
+for objects also java is call by value
+but the value which is copied is the reference (address), not the object
+
+- so the original reference and the copy both point to the same object in heap
+- the object is not copied, only the reference is copied
+
+### case 1 -> changing the object's data (original changes)
+
+```java
+class Student {
+    int marks = 10;
+}
+
+public class Test {
+    static void change(Student s) {
+        s.marks = 99;           // same object, so change is visible outside
+    }
+
+    public static void main(String[] args) {
+        Student st = new Student();
+        change(st);
+        System.out.println(st.marks);   // 99
+    }
+}
+```
+
+```
+stack                 heap
+st  ---------+
+             +------> Student (marks = 99)
+s   ---------+
+(copy of reference)
+```
+
+### case 2 -> changing the reference itself (original does not change)
+
+```java
+class Student {
+    int marks = 10;
+}
+
+public class Test {
+    static void change(Student s) {
+        s = new Student();      // copy now points to a new object
+        s.marks = 99;           // changes the new object only
+    }
+
+    public static void main(String[] args) {
+        Student st = new Student();
+        change(st);
+        System.out.println(st.marks);   // 10
+    }
+}
+```
+
+```
+st  -----> old Student (marks = 10)
+s   -----> new Student (marks = 99)     (only the copy moved)
+```
+
+## Swap example (proves call by value)
+
+```java
+public class Swap {
+    static void swap(int x, int y) {
+        int temp = x;
+        x = y;
+        y = temp;
+    }
+
+    public static void main(String[] args) {
+        int a = 10, b = 20;
+        swap(a, b);
+        System.out.println(a + " " + b);   // 10 20 (not swapped)
+    }
+}
+```
+
+swap does not work because x and y are copies
+
+## Revision
+
+- object size = header + fields + padding
+- header = mark word (8 bytes) + class pointer (4 bytes)
+- mark word -> hashcode, lock, GC info
+- class pointer -> points to class metadata
+- padding -> makes size a multiple of 8
+- java is always call by value
+- primitive -> copy of the value is passed
+- object -> copy of the reference is passed
+- change object data through the copy -> original object changes
+- change the copy to point to another object -> original reference does not change
