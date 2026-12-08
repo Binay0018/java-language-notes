@@ -1,0 +1,32 @@
+Objects and classes 
+
+
+claasses -> classes are the template use to create objects 
+
+objects -> objects are the intance of the classes
+
+Objects are made in heap memory using the new keyword 
+
+new keyword works in runtime 
+
+new = dynamic memory alloction
+
+constructor -> have the same name as the class 
+                no return type
+                Automatically called during theb object creation 
+                used to intialized object
+                it can be also overloaded 
+
+constructor is mandatory if not defined then default is added and given empty 
+
+Parameterized contructor -> passed during the creation of the object 
+
+this() keyword -> it refer to the current object 
+
+constructor chaining -> calling one contructor to another contructor by using this() keyword
+
+this() should be the first in the contructor
+
+contructor cant be called manually it can either be called using either creating the object or by using this() keyword 
+
+runtime -> it space not available in the heap 
