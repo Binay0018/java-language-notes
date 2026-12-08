@@ -1,0 +1,145 @@
+# JDK, JRE and JVM (Easy Notes)
+
+## The Big Idea in One Line
+
+> **JDK** is used to **write + run** Java. **JRE** is used to **run** Java. **JVM** is the engine that actually **executes** Java.
+
+```
+┌──────────────────────────────────┐
+│ JDK                              │
+│   (compiler, debugger, tools)    │
+│  ┌────────────────────────────┐  │
+│  │ JRE                        │  │
+│  │   (class libraries)        │  │
+│  │  ┌──────────────────────┐  │  │
+│  │  │ JVM                  │  │  │
+│  │  │ (Interpreter + JIT)  │  │  │
+│  │  └──────────────────────┘  │  │
+│  └────────────────────────────┘  │
+└──────────────────────────────────┘
+```
+
+Think of it like **making and eating food**:
+
+| Java | Real-life example |
+|------|-------------------|
+| JVM | The **stove** that cooks the food |
+| JRE | Stove + **ingredients** (ready to cook and eat) |
+| JDK | Stove + ingredients + **knife, utensils, recipe tools** (you can create new dishes) |
+
+---
+
+## 1. JVM (Java Virtual Machine)
+
+**Job:** Takes **bytecode** and converts it into **machine code** (0s and 1s) that your computer understands.
+
+It uses two helpers:
+
+### Interpreter
+- Reads code **line by line** and runs it immediately
+- ✅ Starts fast
+- ❌ Slow if the same line runs again and again (like in a loop)
+
+### JIT Compiler (Just-In-Time)
+- Watches which code runs **many times**
+- Compiles that part into machine code **once**, then reuses it
+- ✅ Makes repeated code much faster
+
+### Compiler vs Interpreter
+
+| | Interpreter | Compiler |
+|---|---|---|
+| How it works | Line by line | All at once |
+| Start time | Fast | Slower |
+| Speed after start | Slower | Faster |
+
+**JVM uses both**, so you get a fast start and good speed.
+
+---
+
+## 2. JRE (Java Runtime Environment)
+
+```
+JRE = JVM + Class Libraries
+```
+
+- **Class libraries** = ready-made Java code (like `String`, `ArrayList`, `Scanner`)
+- If you only want to **run** a Java program, JRE is enough
+- ❌ Cannot compile code with JRE alone
+
+---
+
+## 3. JDK (Java Development Kit)
+
+```
+JDK = JRE + Compiler + Debugger + other tools
+```
+
+- Needed if you want to **write** Java programs
+- Important tools:
+  - `javac`: the **compiler** (turns `.java` into `.class`)
+  - `java`: runs your program
+  - `jdb`: the **debugger** (helps find bugs)
+
+---
+
+## How a Java Program Runs
+
+```
+Hello.java  ──javac──►  Hello.class  ──JVM──►  Output
+(your code)  (compiler)  (bytecode)   (Interpreter + JIT)
+```
+
+### Steps
+1. **Write** code in `Hello.java`
+2. **Compile** it with `javac`. This creates bytecode (`Hello.class`)
+3. **Run** it with `java`. The JVM reads the bytecode
+4. JVM converts bytecode to **machine code** and the program shows the **output**
+
+---
+
+## Why Java is "Write Once, Run Anywhere"
+
+- Bytecode is **not made for one specific OS**
+- Every OS (Windows, Mac, Linux) has its own JVM
+- So the same `.class` file runs on all of them
+
+```
+          ┌── JVM for Windows ──► runs
+.class ───┼── JVM for Mac     ──► runs
+          └── JVM for Linux   ──► runs
+```
+
+---
+
+## Try It Yourself
+
+**Hello.java**
+```java
+public class Hello {
+    public static void main(String[] args) {
+        System.out.println("Hello, Java!");
+    }
+}
+```
+
+**Terminal**
+```bash
+javac Hello.java    # step 1: compile (creates Hello.class)
+java Hello          # step 2: run
+```
+
+**Output**
+```
+Hello, Java!
+```
+
+---
+
+## Quick Revision
+
+- **JVM** → runs bytecode (Interpreter + JIT)
+- **JRE** → JVM + libraries (run only)
+- **JDK** → JRE + tools (develop + run)
+- **javac** → converts Java code to bytecode
+- **Bytecode** → makes Java platform independent
