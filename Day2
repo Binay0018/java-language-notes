@@ -1,32 +1,233 @@
-Objects and classes 
+# Classes and Objects
 
+## Class
 
-claasses -> classes are the template use to create objects 
+class -> template (blueprint) used to create objects
 
-objects -> objects are the intance of the classes
+- it has variables (what object has)
+- it has methods (what object can do)
 
-Objects are made in heap memory using the new keyword 
+```java
+class Student {
+    String name;
+    int age;
 
-new keyword works in runtime 
+    void study() {
+        System.out.println(name + " is studying");
+    }
+}
+```
 
-new = dynamic memory alloction
+## Object
 
-constructor -> have the same name as the class 
-                no return type
-                Automatically called during theb object creation 
-                used to intialized object
-                it can be also overloaded 
+object -> instance of a class
 
-constructor is mandatory if not defined then default is added and given empty 
+- one class can make many objects
+- object is made in heap memory using the new keyword
 
-Parameterized contructor -> passed during the creation of the object 
+```java
+Student s1 = new Student();
+```
 
-this() keyword -> it refer to the current object 
+s1 -> only a reference (stored in stack)
+new Student() -> actual object (stored in heap)
 
-constructor chaining -> calling one contructor to another contructor by using this() keyword
+```
+stack            heap
+s1  ----------->  Student object (name = null, age = 0)
+```
 
-this() should be the first in the contructor
+## new keyword
 
-contructor cant be called manually it can either be called using either creating the object or by using this() keyword 
+- creates the object in heap memory
+- works at runtime
+- new = dynamic memory allocation
+- after creating the object it calls the constructor
+- if no space is available in the heap at runtime -> OutOfMemoryError
 
-runtime -> it space not available in the heap 
+## Constructor
+
+constructor -> used to initialize the object
+
+- same name as the class
+- no return type (not even void)
+- called automatically when the object is created
+- can be overloaded
+
+```java
+class Student {
+    Student() {
+        System.out.println("Object created");
+    }
+}
+
+Student s1 = new Student();   // constructor runs here
+```
+
+note: if we write a return type (void Student()) it becomes a normal method, not a constructor
+
+## Default constructor
+
+- writing a constructor is not mandatory
+- if we don't define any constructor -> compiler adds a default constructor
+- default constructor -> no parameters, empty body
+- if we define any constructor ourselves -> compiler does NOT add the default one
+
+```java
+class Student {
+    String name;
+}
+
+Student s1 = new Student();   // works, compiler added Student() { }
+```
+
+## Parameterized constructor
+
+- values are passed during the creation of the object
+
+```java
+class Student {
+    String name;
+    int age;
+
+    Student(String name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+}
+
+Student s1 = new Student("Binay", 21);
+```
+
+## Constructor overloading
+
+same name, different parameters
+
+```java
+class Student {
+    String name;
+    int age;
+
+    Student() { }
+
+    Student(String name) {
+        this.name = name;
+    }
+
+    Student(String name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+}
+```
+
+java decides which one to call by the arguments passed in new
+
+## this keyword
+
+this -> refers to the current object
+
+- used when parameter name and variable name are same
+
+```java
+Student(String name) {
+    this.name = name;    // this.name = variable of object, name = parameter
+}
+```
+
+## this() call
+
+this() -> calls another constructor of the same class
+
+- this and this() are different things
+- this -> current object
+- this() -> calls another constructor
+
+## Constructor chaining
+
+calling one constructor from another constructor using this()
+
+```java
+class Student {
+    String name;
+    int age;
+
+    Student() {
+        this("Unknown", 0);     // calls Student(String, int)
+    }
+
+    Student(String name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+}
+```
+
+flow:
+
+new Student() -> Student() -> this("Unknown", 0) -> Student(String, int)
+
+rules:
+- this() must be the first statement in the constructor
+- can only be used inside a constructor
+- why use it -> to avoid writing the same code again and again
+
+## Can we call a constructor manually?
+
+no, it cannot be called like a method (s1.Student() is wrong)
+
+it can be called only by
+- creating the object using new
+- using this() from another constructor
+- using super() from child class (inheritance, will learn later)
+
+## Full example
+
+```java
+public class Student {
+    String name;
+    int age;
+
+    Student() {
+        this("Unknown", 0);
+    }
+
+    Student(String name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+
+    void show() {
+        System.out.println(name + " - " + age);
+    }
+
+    public static void main(String[] args) {
+        Student s1 = new Student();
+        Student s2 = new Student("Binay", 21);
+
+        s1.show();
+        s2.show();
+    }
+}
+```
+
+output:
+
+```
+Unknown - 0
+Binay - 21
+```
+
+## Revision
+
+- class -> template
+- object -> instance of class, made in heap using new
+- reference variable -> in stack, points to object
+- new -> dynamic memory allocation at runtime + calls constructor
+- constructor -> same name as class, no return type, auto called, can be overloaded
+- default constructor -> added by compiler only if we write none
+- parameterized constructor -> values passed while creating object
+- this -> current object
+- this() -> calls another constructor, must be first line
+- constructor chaining -> one constructor calling another using this()
+- constructor can't be called manually
