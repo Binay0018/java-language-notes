@@ -1,0 +1,25 @@
+Access modifier -> 4 types (public , default , protected & private )
+
+private -> It provides class level restriction 
+
+default -> Any one can access belong to same package (cannot be used for class)
+
+protected -> same packeage + Inherited class (cannot be used for class )
+
+public -> Anyone can Access
+
+private variable cannot be used directly it is used creating the public method
+
+Inheritance : code resuability
+
+Inheritance is provided using Extends keyword parent child relationship 
+
+types of Inheritance -> 1. simple Inheritance
+2. multi level Inheritance
+3. hirarchical Inheritance
+4. multiple Inheritance
+
+why multiple Inheritanceis not supported ?
+due to diamond problem
+
+super keyword -> Its stores the reference of parent class

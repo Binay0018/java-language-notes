@@ -1,0 +1,188 @@
+JAVA NOTES (Interview)
+
+5. ACCESS MODIFIERS
+
+access modifier -> decides who can access a class, variable, method or constructor
+  4 types -> public, default, protected, private
+
+private ->
+  class level restriction, can be accessed only inside the same class
+  cannot be used for a top level class
+  private variable can't be used directly from outside, so we make a public method (getter/setter) to access it
+
+default ->
+  no keyword is written
+  can be accessed by anyone in the same package only
+  can be used for class also (a class without public is default)
+
+protected ->
+  same package + child class (even if the child is in a different package)
+  cannot be used for a top level class
+  outside package, child class can access it only using inheritance (not through parent object)
+
+public ->
+  anyone can access, from any class, any package
+
+table ->
+  modifier    | same class | same package | child (other package) | anywhere
+  private     |    yes     |      no      |          no           |    no
+  default     |    yes     |      yes     |          no           |    no
+  protected   |    yes     |      yes     |          yes          |    no
+  public      |    yes     |      yes     |          yes          |    yes
+
+order (most restricted -> least) :  private < default < protected < public
+
+example:
+  class Student {
+      private int marks;              // only inside Student
+      int roll;                       // default, same package
+      protected String name;          // same package + child
+      public String college;          // everywhere
+
+      public int getMarks() {         // public method to use private variable
+          return marks;
+      }
+  }
+
+note -> a top level class can only be public or default (private and protected are not allowed)
+
+
+6. INHERITANCE
+
+inheritance -> one class acquires the properties and methods of another class
+  main use -> code reusability
+  parent class (super class / base class) and child class (sub class / derived class)
+  done using "extends" keyword
+
+example:
+  class Animal {
+      void eat() {
+          System.out.println("eating");
+      }
+  }
+
+  class Dog extends Animal {
+      void bark() {
+          System.out.println("barking");
+      }
+  }
+
+  Dog d = new Dog();
+  d.eat();      // from parent
+  d.bark();     // own method
+
+important points ->
+  - child class gets all non private members of parent
+  - constructor is not inherited
+  - private members are not directly accessible in child
+  - java does not support multiple inheritance with classes
+  - every class extends Object class by default (directly or indirectly)
+  - IS-A relationship -> Dog IS-A Animal
+
+
+types of inheritance ->
+
+  1. single (simple)  ->  A <- B
+     one parent and one child
+
+  2. multilevel       ->  A <- B <- C
+     child of a child, like grandparent -> parent -> child
+
+  3. hierarchical     ->  A <- B, A <- C
+     one parent and many children
+
+  4. multiple         ->  A <- C, B <- C
+     one child with two parents, NOT supported with classes in java
+
+  (5. hybrid -> mix of the above, also not supported with classes)
+
+  class A { }
+  class B extends A { }        // single
+  class C extends B { }        // multilevel
+  class D extends A { }        // hierarchical (A has B and D)
+
+
+why multiple inheritance is not supported?
+  because of the diamond problem (ambiguity)
+
+  example:
+        A
+       / \
+      B   C
+       \ /
+        D
+
+  suppose A has method show(), and B and C both override it differently
+  if D extends B and C, then D.show() is confusing, compiler does not know which show() to call (B's or C's)
+  so java does not allow it, to avoid this ambiguity
+
+  solution -> multiple inheritance is possible using interfaces
+    class D implements B, C { }
+    (if both interfaces have same default method, D must override it and decide)
+
+
+7. SUPER KEYWORD
+
+super -> reference variable that refers to the immediate parent class object
+
+uses ->
+  1. super.variable   -> access parent class variable (when child has same name variable)
+  2. super.method()   -> call parent class method (when child has overridden it)
+  3. super()          -> call parent class constructor
+
+example:
+  class Animal {
+      String color = "white";
+
+      Animal() {
+          System.out.println("Animal constructor");
+      }
+
+      void eat() {
+          System.out.println("animal eating");
+      }
+  }
+
+  class Dog extends Animal {
+      String color = "black";
+
+      Dog() {
+          super();                       // calls Animal(), must be first line
+          System.out.println("Dog constructor");
+      }
+
+      void eat() {
+          super.eat();                   // parent eat()
+          System.out.println("dog eating");
+      }
+
+      void show() {
+          System.out.println(color);          // black
+          System.out.println(super.color);    // white
+      }
+  }
+
+important points ->
+  - super() must be the first statement in the constructor
+  - if we don't write super(), compiler adds it automatically (default super())
+  - this() and super() can't be used together in same constructor (both need to be first line)
+  - super can't be used in static context (no object there)
+  - constructor chaining -> parent constructor runs first, then child constructor
+
+this vs super ->
+  this   -> refers to current class object
+  super  -> refers to parent class object
+
+
+QUICK INTERVIEW QUESTIONS
+
+1. can we use private for a top level class?       -> no, only public or default
+2. can protected be used for a class?               -> no (only for members and nested classes)
+3. which is the most restricted modifier?          -> private
+4. is constructor inherited?                        -> no
+5. why multiple inheritance is not supported?       -> diamond problem
+6. how can we achieve multiple inheritance?         -> using interfaces
+7. which class is the parent of all classes?        -> Object class
+8. can we use super() and this() together?          -> no
+9. where should super() be written?                 -> first line of constructor
+10. can a child access parent's private variable?   -> not directly, only through public getter/setter
