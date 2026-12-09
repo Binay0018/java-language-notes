@@ -1,0 +1,185 @@
+JAVA NOTES (Interview)
+
+1. SHALLOW COPY vs DEEP COPY
+
+shallow copy ->
+  creates a new object but the inner (nested) objects are not copied, only their reference is copied
+  so original and copy both point to the same inner object
+  if we change inner object using one, the other also changes
+  Object.clone() does shallow copy by default
+
+deep copy ->
+  creates a new object and also new copies of all the inner objects
+  both are completely independent, change in one does not affect the other
+  done using copy constructor / overriding clone() / serialization
+
+example:
+  class Address {
+      String city;
+      Address(String city) { this.city = city; }
+  }
+
+  class Person {
+      String name;
+      Address address;
+
+      Person(String name, Address address) {
+          this.name = name;
+          this.address = address;
+      }
+
+      Person shallowCopy() {
+          return new Person(name, address);                 // same address object
+      }
+
+      Person deepCopy() {
+          return new Person(name, new Address(address.city)); // new address object
+      }
+  }
+
+  p1.address.city = "Delhi";
+  shallow.address.city -> Delhi   (changed)
+  deep.address.city    -> Mumbai  (not changed)
+
+
+2. STATIC
+
+static -> belongs to the class, not to the object
+  static variables and methods can be called directly using class name, no need to create object
+  only one copy is created in memory and it is shared by all objects
+  can be used with -> variable, method, block, nested class
+
+rules of static method ->
+  1. a static method can only call another static method directly
+  2. a static method can only access static variables directly
+  3. it does not have "this" and "super" keyword
+  4. static method cannot be overridden (only hidden), so no runtime polymorphism
+  5. it can be overloaded
+
+static variable ->
+  static int age;      // common for all objects
+
+static block ->
+  static {
+      age = 21;        // used to assign / initialize static variables
+  }
+  runs only once, when the class is loaded, before main() and before any object is created
+
+example:
+  class Demo {
+      static int age;
+      int id;
+
+      static {
+          age = 21;
+      }
+
+      static void show() {
+          System.out.println(age);
+          // System.out.println(id);   error, non static variable
+      }
+  }
+
+  Demo.show();     // no object needed
+
+
+why main method is static?
+  JVM has to call main() to start the program
+  if main was not static, JVM would need to create an object first (and it doesn't know which constructor to call)
+  that is extra overhead, so main is static and JVM calls it directly using class name
+
+public static void main(String[] args) ->
+  public  -> JVM can access it from outside the class
+  static  -> called without object
+  void    -> returns nothing to JVM
+  main    -> fixed name, JVM searches for this
+  String[] args -> stores command line arguments (passed at runtime, not compile time)
+
+  java Demo hello 10   ->   args[0] = "hello", args[1] = "10"
+
+
+3. FINAL
+
+final -> used to put restriction, value/behavior can't be changed
+
+  final variable   -> becomes constant, value can be assigned only once
+  final method     -> cannot be overridden
+  final class      -> cannot be inherited (example: String, Integer)
+  final parameter  -> cannot be changed inside the method
+
+example:
+  final class Vehicle {
+      final int MAX_SPEED = 120;
+
+      final void start() { }
+
+      void drive(final int speed) {
+          // speed = 50;   error
+      }
+  }
+
+important points ->
+  - blank final variable (no value at declaration) must be initialized in constructor
+  - final reference variable -> reference can't change but object data can change
+        final StringBuilder sb = new StringBuilder("Hi");
+        sb.append(" there");          // allowed
+        // sb = new StringBuilder();  // error
+  - constants are written as static final in capital letters -> static final int MAX = 100;
+  - final method can be overloaded, only overriding is not allowed
+
+difference ->
+  final      -> keyword (restriction)
+  finally    -> block, always executes after try-catch
+  finalize() -> method called by garbage collector before destroying object (deprecated)
+
+
+4. ENCAPSULATION
+
+encapsulation -> wrapping data (variables) and methods that use that data into a single unit (class)
+  and hiding the data from outside, so it is also called data hiding
+
+how to achieve ->
+  1. make variables private
+  2. provide public getter and setter methods to access them
+
+example:
+  class Account {
+      private double balance;
+
+      public double getBalance() {
+          return balance;
+      }
+
+      public void setBalance(double balance) {
+          if (balance >= 0) {
+              this.balance = balance;
+          }
+      }
+  }
+
+  Account acc = new Account();
+  acc.setBalance(5000);
+  // acc.balance = -100;    error, private
+
+advantages ->
+  - security, data can't be changed directly
+  - we can add validation in setter
+  - implementation can be changed without affecting other code
+  - can make class read only (only getter) or write only (only setter)
+
+encapsulation vs abstraction ->
+  encapsulation -> hides data, done using private + getters/setters
+  abstraction   -> hides implementation, done using abstract class and interface
+
+
+QUICK INTERVIEW QUESTIONS
+
+1. can we override static method?          -> no, it is method hiding
+2. can we overload static method?          -> yes
+3. can static method use non static var?   -> not directly, only through an object
+4. can main be non static?                 -> compiles, but gives error at runtime
+5. can we overload final method?           -> yes
+6. can constructor be static or final?     -> no
+7. can a class be abstract and final both? -> no, abstract needs inheritance, final stops it
+8. when does static block run?             -> once, when class is loaded
+9. does Object.clone() do deep copy?       -> no, shallow copy
